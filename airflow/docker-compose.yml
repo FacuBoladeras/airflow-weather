@@ -1,0 +1,32 @@
+version: "3.8"
+
+services:
+  airflow:
+    image: apache/airflow:2.9.3
+    container_name: airflow_demo
+    env_file:
+      - ../.env
+    environment:
+      - PYTHONPATH=/opt/airflow
+      - AIRFLOW__CORE__LOAD_EXAMPLES=False
+      - AIRFLOW__CORE__EXECUTOR=SequentialExecutor
+      - AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=sqlite:////opt/airflow/airflow.db
+    ports:
+      - "8081:8080"
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ../pipeline:/opt/airflow/pipeline
+      - ../db:/opt/airflow/db
+      - ../requirements.txt:/opt/airflow/requirements.txt
+      - airflow_db:/opt/airflow   # <-- PERSISTE airflow.db y config
+    command: >
+      bash -c "
+      set -e;
+      pip install --no-cache-dir -r /opt/airflow/requirements.txt;
+      airflow db init;
+      airflow scheduler & exec airflow webserver
+      "
+
+volumes:
+  airflow_db:
+

@@ -1,4 +1,4 @@
-from db.dynamodb import put_daily_item, put_month_item
+from db.dynamodb import put_daily_item, put_month_item, put_hourly_item
 from pipeline.transform import monthly_from_daily
 
 
@@ -21,5 +21,15 @@ def upsert_daily_and_monthly(location_id: str, df_daily, source: str = "open-met
             location_id=location_id,
             ym=row["ym"],
             tmean_month=row["tmean_month"],
+            source=source,
+        )
+
+
+def upsert_hourly(location_id: str, df_hourly, source: str = "open-meteo"):
+    for _, row in df_hourly.iterrows():
+        put_hourly_item(
+            location_id=location_id,
+            timestamp=row["timestamp_str"],
+            temperature=row["temperature"],
             source=source,
         )

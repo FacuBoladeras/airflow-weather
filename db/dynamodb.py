@@ -52,6 +52,22 @@ def put_month_item(location_id: str, ym: str, tmean_month, source: str):
     table.put_item(Item=item)
 
 
+def put_hourly_item(location_id: str, timestamp: str, temperature, source: str):
+    table = get_table()
+    now = datetime.now(timezone.utc).isoformat()
+
+    item = {
+        "LOCATION": location_id,
+        "SK": f"HOUR#{timestamp}",
+        "timestamp": timestamp,
+        "temperature": _to_ddb_number(temperature),
+        "source": source,
+        "updated_at": now,
+        "type": "hourly",
+    }
+    table.put_item(Item=item)
+
+
 def query_items(location_id: str, sk_begins_with: str):
     """
     Query by LOCATION + begins_with(SK, ...)

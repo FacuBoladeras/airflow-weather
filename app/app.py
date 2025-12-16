@@ -1,6 +1,5 @@
 import os
 from datetime import datetime
-
 import pandas as pd
 import streamlit as st
 
@@ -11,7 +10,7 @@ try:
 except Exception:
     pass
 
-from dynamodb import query_items
+from dynamo import query_items
 
 st.set_page_config(page_title="Climate Dashboard", layout="wide")
 

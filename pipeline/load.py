@@ -1,4 +1,4 @@
-from app.dynamodb import put_daily_item, put_month_item
+from db.dynamodb import put_daily_item, put_month_item
 from pipeline.transform import monthly_from_daily
 
 

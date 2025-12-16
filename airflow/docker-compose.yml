@@ -1,9 +1,34 @@
 version: "3.8"
 
 services:
-  airflow:
+  airflow-init:
     image: apache/airflow:2.9.3
-    container_name: airflow_demo
+    container_name: airflow_init
+    env_file:
+      - ../.env
+    environment:
+      - PYTHONPATH=/opt/airflow
+      - AIRFLOW__CORE__LOAD_EXAMPLES=False
+      - AIRFLOW__CORE__EXECUTOR=SequentialExecutor
+      - AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=sqlite:////opt/airflow/airflow.db
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ../pipeline:/opt/airflow/pipeline
+      - ../db:/opt/airflow/db
+      - ../requirements.txt:/opt/airflow/requirements.txt
+      - airflow_db:/opt/airflow
+    command: >
+      bash -c "
+      set -e;
+      pip install --no-cache-dir -r /opt/airflow/requirements.txt;
+      airflow db init;
+      "
+
+  airflow-webserver:
+    image: apache/airflow:2.9.3
+    container_name: airflow_webserver
+    depends_on:
+      - airflow-init
     env_file:
       - ../.env
     environment:
@@ -18,15 +43,38 @@ services:
       - ../pipeline:/opt/airflow/pipeline
       - ../db:/opt/airflow/db
       - ../requirements.txt:/opt/airflow/requirements.txt
-      - airflow_db:/opt/airflow   # <-- PERSISTE airflow.db y config
+      - airflow_db:/opt/airflow
     command: >
       bash -c "
       set -e;
       pip install --no-cache-dir -r /opt/airflow/requirements.txt;
-      airflow db init;
-      airflow scheduler & exec airflow webserver
+      exec airflow webserver
+      "
+
+  airflow-scheduler:
+    image: apache/airflow:2.9.3
+    container_name: airflow_scheduler
+    depends_on:
+      - airflow-init
+    env_file:
+      - ../.env
+    environment:
+      - PYTHONPATH=/opt/airflow
+      - AIRFLOW__CORE__LOAD_EXAMPLES=False
+      - AIRFLOW__CORE__EXECUTOR=SequentialExecutor
+      - AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=sqlite:////opt/airflow/airflow.db
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ../pipeline:/opt/airflow/pipeline
+      - ../db:/opt/airflow/db
+      - ../requirements.txt:/opt/airflow/requirements.txt
+      - airflow_db:/opt/airflow
+    command: >
+      bash -c "
+      set -e;
+      pip install --no-cache-dir -r /opt/airflow/requirements.txt;
+      exec airflow scheduler
       "
 
 volumes:
   airflow_db:
-
